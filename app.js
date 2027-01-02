@@ -21,7 +21,7 @@ const FIRESTORE_LEAGUE_DOC_ID = "fanta-monti-lattari";
 
 // Password / parola chiave per sbloccare il ruolo Admin.
 // Cambia questo valore qui sotto con la tua parola chiave segreta!
-const ADMIN_ACCESS_PIN = "Filippo,king-29";
+const ADMIN_ACCESS_PIN = "Fyllyking.79-";
 const ADMIN_SESSION_KEY = "fml_admin_unlocked_v11";
 // ============================================================================
 

@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fanta Monti Lattari — Gestionale</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+</head>
+<body>
+  <header class="top-nav-bar">
+    <nav class="nav-links" aria-label="Sezioni principali">
+      <a href="#home" class="nav-item active" data-section="home">Home</a>
+      <a href="#squadre" class="nav-item" data-section="squadre">Squadre</a>
+      <a href="#zona-operativa" class="nav-item" data-section="zona-operativa">Zona Operativa</a>
+      <a href="#listoni" class="nav-item" data-section="listoni">Listoni</a>
+      <a href="#regolamento" class="nav-item" data-section="regolamento">Regolamento</a>
+      <a href="#albo-d-oro" class="nav-item" data-section="albo-d-oro">Albo d'Oro</a>
+      <a href="#admin" class="nav-item" data-section="admin">Zona Admin</a>
+    </nav>
+    <div class="header-right">
+      <span id="roleBadge" class="role-pill">Ruolo: Allenatore</span>
+      <button type="button" id="resetStorageBtn" class="btn-ghost">Reset dati</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HOME -->
+    <section id="home" class="page-section active">
+      <div class="hero-banner">
+        <img id="heroBannerImg" src="banner.jpg" alt="Banner Lega" class="hero-banner-bg" onerror="this.style.display='none';" />
+        <div class="hero-banner-vignette"></div>
+        <div class="hero-banner-overlay">
+          <div class="hero-brand-row">
+            <img id="leagueLogoImg" src="logo.png" alt="Logo Lega" class="league-logo" onerror="this.style.display='none'; document.getElementById('leagueLogoFallback').style.display='grid';" />
+            <div id="leagueLogoFallback" class="league-logo-fallback">FML</div>
+            <div>
+              <h1 id="leagueTitleEl">FANTA MONTI LATTARI</h1>
+              <p id="leagueSubtitleEl">Gestionale Fantacalcio Manageriale</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col-grid">
+        <div class="panel-card official-panel">
+          <div class="panel-head">
+            <h2>Annunci Ufficiali</h2>
+            <span class="tag-pill">Admin</span>
+          </div>
+          <form id="officialForm" class="stack-form admin-only-box">
+            <input type="text" id="officialTitle" placeholder="Titolo comunicato ufficiale..." required />
+            <textarea id="officialText" rows="2" placeholder="Testo del comunicato..." required></textarea>
+            <button type="submit" class="btn-primary">Pubblica Annuncio</button>
+          </form>
+          <div id="officialList" class="stack-list"></div>
+        </div>
+
+        <div class="panel-card">
+          <div class="panel-head">
+            <h2>Bacheca News</h2>
+            <button type="button" id="toggleNewsFormBtn" class="btn-secondary">+ Nuova News</button>
+          </div>
+
+          <form id="newsForm" class="stack-form hidden">
+            <div class="form-grid">
+              <label>
+                Categoria
+                <select id="newsCategory">
+                  <option value="Rumors">Rumors</option>
+                  <option value="Ufficializzato">Ufficializzato</option>
+                  <option value="Societa">Societa</option>
+                  <option value="Partite">Partite</option>
+                </select>
+              </label>
+              <label>
+                Titolo
+                <input type="text" id="newsTitle" placeholder="Titolo notizia..." required />
+              </label>
+            </div>
+            <label>
+              Descrizione
+              <textarea id="newsDesc" rows="2" placeholder="Dettagli..." required></textarea>
+            </label>
+            <label>
+              Foto (opzionale)
+              <input type="file" id="newsPhoto" accept="image/*" />
+            </label>
+            <button type="submit" class="btn-primary">Invia News</button>
+          </form>
+
+          <div class="chip-row" id="newsCategoryFilters">
+            <button type="button" class="filter-chip active" data-cat="Tutte">Tutte</button>
+            <button type="button" class="filter-chip" data-cat="Rumors">Rumors</button>
+            <button type="button" class="filter-chip" data-cat="Ufficializzato">Ufficializzato</button>
+            <button type="button" class="filter-chip" data-cat="Societa">Societa</button>
+            <button type="button" class="filter-chip" data-cat="Partite">Partite</button>
+          </div>
+
+          <div id="newsFeed" class="stack-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SQUADRE -->
+    <section id="squadre" class="page-section">
+      <h2>Squadre</h2>
+      <p class="muted-note">Clicca su uno stemma per aprire la scheda completa con maglia e targhette sanzioni.</p>
+      <div id="crestsGrid" class="crests-grid"></div>
+      <div id="teamDetailView" class="panel-card"></div>
+    </section>
+
+    <!-- ZONA OPERATIVA -->
+    <section id="zona-operativa" class="page-section">
+      <div class="section-header-flex">
+        <div>
+          <h2>Zona Operativa</h2>
+          <p class="muted-note">In locale puoi cambiare squadra per testare la vista; online ogni allenatore vedra solo la propria squadra.</p>
+        </div>
+        <label class="inline-field">
+          Squadra / Allenatore
+          <select id="opTeamSelect"></select>
+        </label>
+      </div>
+
+      <div id="opFundsCards" class="three-col-grid"></div>
+
+      <div class="two-col-grid">
+        <div class="panel-card">
+          <h3>Trasferimento Fondi</h3>
+          <p class="muted-note">Il <strong>Fondo Societa</strong> accetta solo invii in entrata (mai prelievi).</p>
+          <form id="fundTransferForm" class="stack-form" style="margin-top:10px;">
+            <div class="form-grid">
+              <label>
+                Da fondo
+                <select id="fromFundSelect">
+                  <option value="acquisti">Fondo Acquisti</option>
+                  <option value="ingaggi">Fondo Ingaggi</option>
+                </select>
+              </label>
+              <label>
+                A fondo
+                <select id="toFundSelect">
+                  <option value="acquisti">Fondo Acquisti</option>
+                  <option value="ingaggi">Fondo Ingaggi</option>
+                  <option value="societa">Fondo Societa (solo invio)</option>
+                </select>
+              </label>
+            </div>
+            <label>
+              Importo (M)
+              <input type="number" id="fundTransferAmount" min="0.1" step="0.1" required />
+            </label>
+            <button type="submit" class="btn-primary">Trasferisci Fondi</button>
+          </form>
+          <p id="fundTransferMsg" class="feedback-text"></p>
+        </div>
+
+        <div class="panel-card">
+          <h3>Bilancio e Invio Ogni 5 Partite</h3>
+          <div id="opLedgerLines" class="ledger-bars"></div>
+
+          <form id="ledgerEntryForm" class="form-grid-3" style="margin-top:10px;">
+            <select id="ledgerKind">
+              <option value="entrate">Entrata (+)</option>
+              <option value="uscite">Uscita (-)</option>
+            </select>
+            <input type="number" id="ledgerAmount" min="0.1" step="0.1" placeholder="Importo (M)" required />
+            <button type="submit" class="btn-secondary">Registra voce</button>
+          </form>
+
+          <form id="fiveMatchesForm" class="stack-form" style="margin-top:14px;">
+            <div class="form-grid">
+              <label>
+                Data di invio
+                <input type="date" id="fiveMatchesDate" required />
+              </label>
+              <label>
+                Blocco 5 partite
+                <input type="text" id="fiveMatchesBlock" placeholder="Es. Giornate 1-5" required />
+              </label>
+            </div>
+            <div class="form-grid">
+              <label>
+                Stipendio Allenatore (M)
+                <input type="number" id="coachWageInput" min="0" step="0.5" value="0" required />
+              </label>
+              <label>
+                Stipendio Primavera (M)
+                <input type="number" id="academyWageInput" min="0" step="0.5" value="0" required />
+              </label>
+            </div>
+            <div id="wagesReadout" class="muted-note"></div>
+            <label>
+              Link documento Word spiegazione stipendi (opzionale)
+              <input type="text" id="wagesDocLink" placeholder="Es. Spiegazione_Stipendi.docx o link condiviso" />
+            </label>
+            <button type="submit" class="btn-primary">Invia Bilancio agli Admin</button>
+          </form>
+          <p id="fiveMatchesFeedback" class="feedback-text"></p>
+        </div>
+      </div>
+
+      <!-- ALLENAMENTO (+5%): INVIO PARTECIPANTI, CONFERMA ADMIN -->
+      <div class="panel-card" style="margin-top:18px;">
+        <h3>Allenamento (+5% Valore)</h3>
+        <p class="muted-note">Scegli 3 giocatori della Prima Squadra (o invia l'Accademia): l'aumento del 5% viene applicato solo dopo la conferma dell'Admin.</p>
+        <div class="three-col-grid" style="margin-top:12px;">
+          <div class="sub-box">
+            <label>Slot 1 (Prima Squadra)<select id="trainSlot1"></select></label>
+            <div id="trainPreview1" class="muted-note" style="margin-top:8px;"></div>
+          </div>
+          <div class="sub-box">
+            <label>Slot 2 (Prima Squadra)<select id="trainSlot2"></select></label>
+            <div id="trainPreview2" class="muted-note" style="margin-top:8px;"></div>
+          </div>
+          <div class="sub-box">
+            <label>Slot 3 (Prima Squadra)<select id="trainSlot3"></select></label>
+            <div id="trainPreview3" class="muted-note" style="margin-top:8px;"></div>
+          </div>
+        </div>
+        <button type="button" id="submitFirstTeamTrainingBtn" class="btn-primary" style="margin-top:12px;">Invia 3 giocatori all'Admin per conferma</button>
+        <p id="trainingQueueFeedback" class="feedback-text"></p>
+
+        <div class="sub-box" style="margin-top:16px;">
+          <div class="section-header-flex" style="margin-bottom:8px;">
+            <h4 style="margin:0;">Quadrante Accademia (Tutti +5%)</h4>
+            <button type="button" id="submitAcademyTrainingBtn" class="btn-secondary">Invia Accademia all'Admin per conferma</button>
+          </div>
+          <div id="academyTrainingPreview" class="two-col-grid"></div>
+        </div>
+      </div>
+
+      <!-- PRIMA SQUADRA <-> ACCADEMIA (SOLO UNDER-21) -->
+      <div class="panel-card" style="margin-top:18px;">
+        <h3>Prima Squadra e Accademia (Primavera)</h3>
+        <p class="muted-note">Solo gli <strong>Under-21 (eta &le; 21)</strong> possono essere spostati tra Prima Squadra e Primavera. Costo: 0-20 = 250k (0.25M), 21-50 = 500k (0.5M), oltre 50M = 1M.</p>
+        <div id="opSquadLists" class="two-col-grid" style="margin-top:12px;"></div>
+      </div>
+
+      <!-- STRUTTURE LIV. 1 -> 5 -->
+      <div class="panel-card" style="margin-top:18px;">
+        <h3>Strutture Societarie (Livello 1 - Livello 5)</h3>
+        <p class="muted-note">Costi e bonus sono modificabili in <code>app.js</code> dentro <code>FACILITY_LEVEL_CONFIG</code>.</p>
+        <div id="facilitiesGrid" class="three-col-grid" style="margin-top:12px;"></div>
+      </div>
+    </section>
+
+    <!-- LISTONI -->
+    <section id="listoni" class="page-section">
+      <div class="section-header-flex">
+        <div>
+          <h2>Listoni</h2>
+          <p class="muted-note">Importazione file e creazione nuovi giocatori / Under-21 e allenatori (solo Admin).</p>
+        </div>
+        <div class="admin-only-box" style="display:flex;gap:8px;flex-wrap:wrap;">
+          <label class="btn-secondary file-upload-btn">
+            Importa Excel Giocatori
+            <input type="file" id="excelPlayersInput" accept=".xlsx,.xls,.csv" hidden />
+          </label>
+          <label class="btn-secondary file-upload-btn">
+            Importa Excel Allenatori
+            <input type="file" id="excelCoachesInput" accept=".xlsx,.xls,.csv" hidden />
+          </label>
+        </div>
+      </div>
+
+      <div class="two-col-grid admin-only-box" style="margin-bottom:14px;">
+        <form id="createPlayerForm" class="panel-card stack-form">
+          <h4 style="margin:0;">Nuovo Giocatore / Under-21</h4>
+          <div class="form-grid">
+            <input type="text" id="newPlName" placeholder="Nome e cognome" required />
+            <input type="number" id="newPlAge" placeholder="Eta" min="14" max="45" value="20" required />
+          </div>
+          <div class="form-grid-3">
+            <input type="number" id="newPlVal" placeholder="Valore (M)" step="0.5" value="10" required />
+            <input type="number" id="newPlWage" placeholder="Stipendio (M)" step="0.5" value="2" required />
+            <select id="newPlTeam"></select>
+          </div>
+          <button type="submit" class="btn-primary">Aggiungi Giocatore</button>
+        </form>
+
+        <form id="createCoachForm" class="panel-card stack-form">
+          <h4 style="margin:0;">Nuovo Allenatore</h4>
+          <div class="form-grid">
+            <input type="text" id="newCoachName" placeholder="Nome e cognome" required />
+            <select id="newCoachTier">
+              <option value="Top">Top</option>
+              <option value="Medio" selected>Medio</option>
+              <option value="Basso">Basso</option>
+            </select>
+          </div>
+          <div class="form-grid-3">
+            <input type="number" id="newCoachWage" placeholder="Stipendio (M)" step="0.5" value="6" required />
+            <input type="text" id="newCoachSystems" placeholder="Moduli (es. 4-3-3)" required />
+            <input type="text" id="newCoachBonus" placeholder="Bonus" required />
+          </div>
+          <button type="submit" class="btn-primary">Aggiungi Allenatore</button>
+        </form>
+      </div>
+
+      <div class="chip-row" id="listoniTabs">
+        <button type="button" class="filter-chip active" data-tab="giocatori">Giocatori</button>
+        <button type="button" class="filter-chip" data-tab="under21">Under-21</button>
+        <button type="button" class="filter-chip" data-tab="allenatori">Allenatori</button>
+      </div>
+
+      <div id="playerTeamFilterBar" class="inline-field" style="margin-bottom:12px;">
+        <span>Filtro squadra giocatori:</span>
+        <select id="playerTeamFilter">
+          <option value="ALL">Tutti i giocatori</option>
+          <option value="FREE">Solo svincolati</option>
+        </select>
+      </div>
+
+      <div id="listoniContent" class="panel-card"></div>
+    </section>
+
+    <!-- REGOLAMENTO -->
+    <section id="regolamento" class="page-section">
+      <div class="section-header-flex">
+        <div>
+          <h2>Regolamento</h2>
+          <p class="muted-note">Visualizza il regolamento o carica il file Word (.docx).</p>
+        </div>
+        <label class="btn-secondary file-upload-btn">
+          Carica file Word (.docx)
+          <input type="file" id="docxUploadInput" accept=".docx" hidden />
+        </label>
+      </div>
+      <div id="rulesContainer" class="panel-card"></div>
+    </section>
+
+    <!-- ALBO D'ORO -->
+    <section id="albo-d-oro" class="page-section">
+      <h2>Albo d'Oro</h2>
+      <p class="muted-note">Riquadri uniformi con possibilita per gli Admin di caricare la foto della coppa o uno sfondo personalizzato per ogni premio.</p>
+      <div id="alboGrid" class="uniform-grid" style="margin-top:14px;"></div>
+    </section>
+
+    <!-- ZONA ADMIN -->
+    <section id="admin" class="page-section">
+      <h2>Zona Admin</h2>
+      <p class="muted-note">Gestione ruoli, aspetto, modifica completa squadre esistenti, kick/ban utenti con blacklist, targhette sanzioni e conferma allenamenti.</p>
+
+      <div class="two-col-grid" style="align-items:start;">
+        <!-- COLONNA 1 ADMIN -->
+        <div class="stack-list">
+          <div class="panel-card">
+            <h3>Ruoli Partecipanti e Aspetto Grafico</h3>
+            <form id="adminThemeForm" class="stack-form">
+              <label>
+                Ruolo sessione (test locale)
+                <select id="adminRoleSelect">
+                  <option value="allenatore">Allenatore</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </label>
+              <div class="form-grid">
+                <label>
+                  Colore primario
+                  <input type="color" id="themeAccentColor" value="#2ea063" />
+                </label>
+                <label>
+                  Colore sfondo
+                  <input type="color" id="themeBgColor" value="#0c1510" />
+                </label>
+              </div>
+              <label>
+                Nome Lega
+                <input type="text" id="adminLeagueName" />
+              </label>
+              <label>
+                Sottotitolo Lega
+                <input type="text" id="adminLeagueSubtitle" />
+              </label>
+              <div class="form-grid">
+                <label>
+                  Banner Lega
+                  <input type="file" id="adminBannerFile" accept="image/*" />
+                </label>
+                <label>
+                  Logo Lega
+                  <input type="file" id="adminLogoFile" accept="image/*" />
+                </label>
+              </div>
+              <button type="submit" class="btn-primary">Salva Aspetto e Lega</button>
+            </form>
+
+            <div class="admin-only-box" style="margin-top:16px;">
+              <h4>Partecipanti e Permessi Admin</h4>
+              <div id="participantsRolesList" class="stack-list"></div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <h3>Targhette Sanzioni Squadre</h3>
+            <p class="muted-note">Assegna una targhetta visiva alla squadra (la sanzione reale resta sull'app del fantacalcio).</p>
+            <form id="sanctionForm" class="stack-form" style="margin-top:10px;">
+              <div class="form-grid">
+                <label>
+                  Squadra
+                  <select id="sanctionTeamSelect"></select>
+                </label>
+                <label>
+                  Targhetta sanzione
+                  <input type="text" id="sanctionLabelInput" placeholder="Es. Ammonizione / -10M / Blocco mercato" required />
+                </label>
+              </div>
+              <button type="submit" class="btn-secondary">Aggiungi Targhetta</button>
+            </form>
+            <div id="sanctionsOverviewList" class="stack-list" style="margin-top:12px;"></div>
+          </div>
+        </div>
+
+        <!-- COLONNA 2 ADMIN -->
+        <div class="stack-list">
+          <div class="panel-card admin-only-box">
+            <h3>Crea o Modifica Squadra Esistente</h3>
+            <label style="margin-bottom:10px;">
+              Seleziona squadra da modificare (oppure "+ Crea nuova squadra")
+              <select id="editTeamSelector"></select>
+            </label>
+            <form id="teamEditorForm" class="stack-form">
+              <div class="form-grid">
+                <label>
+                  Nome Squadra
+                  <input type="text" id="edTeamName" required />
+                </label>
+                <label>
+                  Dirigenti
+                  <input type="text" id="edTeamDirectors" />
+                </label>
+              </div>
+              <div class="form-grid">
+                <label>
+                  Allenatore
+                  <input type="text" id="edTeamCoach" required />
+                </label>
+                <label>
+                  Descrizione Maglia
+                  <input type="text" id="edTeamKit" />
+                </label>
+              </div>
+              <div class="form-grid">
+                <label>
+                  Stadio
+                  <input type="text" id="edTeamStadium" />
+                </label>
+                <label>
+                  Capienza Stadio
+                  <input type="number" id="edTeamCapacity" min="0" value="20000" />
+                </label>
+              </div>
+              <div class="three-col-grid" style="margin-bottom:0;">
+                <label>
+                  Fondo Acquisti (M)
+                  <input type="number" id="edFundAcquisti" step="0.5" value="200" />
+                </label>
+                <label>
+                  Fondo Ingaggi (M)
+                  <input type="number" id="edFundIngaggi" step="0.5" value="200" />
+                </label>
+                <label>
+                  Fondo Societa (M)
+                  <input type="number" id="edFundSocieta" step="0.5" value="100" />
+                </label>
+              </div>
+              <div class="form-grid">
+                <label>
+                  Entrate (M)
+                  <input type="number" id="edLedgerEntrate" step="0.5" value="0" />
+                </label>
+                <label>
+                  Uscite (M)
+                  <input type="number" id="edLedgerUscite" step="0.5" value="0" />
+                </label>
+              </div>
+              <div class="three-col-grid" style="margin-bottom:0;">
+                <label>
+                  Lv. Stadio (1-5)
+                  <input type="number" id="edLvStadio" min="1" max="5" value="1" />
+                </label>
+                <label>
+                  Lv. Allenamenti (1-5)
+                  <input type="number" id="edLvAllenamento" min="1" max="5" value="1" />
+                </label>
+                <label>
+                  Lv. Accademia (1-5)
+                  <input type="number" id="edLvAccademia" min="1" max="5" value="1" />
+                </label>
+              </div>
+              <div class="form-grid">
+                <label>
+                  Stemma Squadra (immagine)
+                  <input type="file" id="edTeamCrestFile" accept="image/*" />
+                </label>
+                <label>
+                  Foto Maglia Squadra
+                  <input type="file" id="edTeamKitImgFile" accept="image/*" />
+                </label>
+              </div>
+              <div class="action-row">
+                <button type="submit" class="btn-primary">Salva Modifiche Squadra</button>
+                <button type="button" id="deleteTeamBtn" class="btn-danger">Elimina Squadra</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- SEZIONE KICK / BAN NELLA SECONDA COLONNA ADMIN -->
+          <div id="adminUserModerationBox" class="panel-card admin-only-box">
+            <h3>Kick / Ban Utenti e Blacklist</h3>
+            <p class="muted-note">Seleziona un utente, scegli se kickarlo o bannarlo, inserisci la motivazione e gestisci la Blacklist.</p>
+
+            <form id="adminUserModerationForm" onsubmit="executeAdminUserModeration(event)" class="stack-form" style="margin-top:10px;">
+              <div class="form-grid">
+                <label>
+                  Utente
+                  <select id="modTargetUserSelect">
+                    <option value="">Nessun utente disponibile</option>
+                  </select>
+                </label>
+                <label>
+                  Provvedimento
+                  <select id="modActionTypeSelect">
+                    <option value="kick">Kicka utente</option>
+                    <option value="ban">Banna utente (Blacklist)</option>
+                  </select>
+                </label>
+              </div>
+              <label>
+                Motivazione
+                <textarea id="modReasonInput" rows="2" placeholder="Scrivi qui la motivazione del kick o del ban..." required></textarea>
+              </label>
+              <div class="action-row">
+                <button type="submit" class="btn-primary">Applica provvedimento</button>
+                <span id="modActionFeedback" class="feedback-text"></span>
+              </div>
+            </form>
+
+            <div class="sub-box" style="margin-top:14px;">
+              <h4 style="margin:0 0 8px;">Blacklist Utenti Bannati</h4>
+              <div id="adminBlacklistList" class="stack-list"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col-grid" style="margin-top:18px;">
+        <div class="panel-card admin-only-box">
+          <h3>Conferma Allenamenti (+5%)</h3>
+          <p class="muted-note">I partecipanti inseriscono i giocatori; qui confermi o rifiuti l'aumento del 5%.</p>
+          <div id="adminTrainingRequestsList" class="stack-list" style="margin-top:10px;"></div>
+        </div>
+
+        <div class="panel-card">
+          <h3>Bilanci Inviati (Ogni 5 Partite)</h3>
+          <div id="adminSubmissionsList" class="stack-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

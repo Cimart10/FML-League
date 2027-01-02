@@ -4284,10 +4284,8 @@ initFirebaseRealtimeSync();
 
 // --- SEZIONE BILANCI SQUADRA (VENDITE, ACQUISTI, INCASSI, SPESE) ---
 const LEDGER_ITEM_TYPES = {
-  vendite: { label: "Vendite", side: "entrate", signLabel: "+Entrate" },
-  incassi: { label: "Incassi", side: "entrate", signLabel: "+Entrate" },
-  acquisti: { label: "Acquisti", side: "uscite", signLabel: "+Uscite" },
-  spese: { label: "Spese", side: "uscite", signLabel: "+Uscite" }
+  vendite: { label: "Vendite", side: "entrate", signLabel: "+" },
+  acquisti: { label: "Acquisti", side: "uscite", signLabel: "-" },
 };
 
 function ensureTeamLedgerHost(ledgerEl) {
